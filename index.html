@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1633">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <title>Our Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -66,4 +69,6 @@ async function send(){const text=$("inp").value.trim();if(!text||!me)return;$("i
 try{await addDoc(collection(db,"messages"),{text,uid:me.uid,email:me.email,name:me.displayName||"",createdAt:serverTimestamp()})}
 catch(e){$("inp").value=text;alert("Not sent: "+e.code)}}
 $("send").onclick=send;
-</script></body></html>
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body></html>
