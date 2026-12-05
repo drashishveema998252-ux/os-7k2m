@@ -27,22 +27,25 @@ footer{gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 #eb button,#ebtn{background:none;border:0;font-size:1.6rem}
 textarea{flex:1;resize:none;border:0;border-radius:20px;padding:11px 16px;font:1rem Nunito,sans-serif;background:var(--n);color:#f6f1ff}
 .lk{background:none;border:0;color:var(--m);font:600 .9rem Nunito,sans-serif}
+#bell{font-size:1.3rem}
 #lm{color:#ffd27a;min-height:1.4em}
 </style></head><body>
 <section id="login" class="s on"><h1>Our Space</h1>
 <p style="color:var(--m)">A private place, just for the two of us.</p>
 <button class="btn" id="lb">Sign in with Google</button><div id="lm"></div></section>
 <section id="chat" class="s">
-<header><h2>Our Space</h2><button class="lk" id="out">Sign out</button></header>
+<header><h2>Our Space</h2><span><button class="lk" id="bell">🔔</button><button class="lk" id="out">Sign out</button></span></header>
 <div id="msgs"></div><div id="eb"></div>
 <footer><button id="ebtn">😊</button><textarea id="inp" rows="1" placeholder="Type a message"></textarea><button class="btn" id="send">Send</button></footer>
 </section>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,query,orderBy,limitToLast,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,query,orderBy,limitToLast,onSnapshot,serverTimestamp,setDoc,doc}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import{getMessaging,getToken}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js";
 const app=initializeApp({apiKey:"AIzaSyCfmiqXeDAGqeDFJzxhzGeVtb2tNPU9mq0",authDomain:"our-space-5ba59.firebaseapp.com",projectId:"our-space-5ba59",storageBucket:"our-space-5ba59.firebasestorage.app",messagingSenderId:"846606208210",appId:"1:846606208210:web:a24c7f11ca445f085a310b"});
 const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
+const VAPID="BJiD593ocSdhwZBckLsFo9x9wdnufn0GoF0JSwK0IWq4CIclwjmAZ4fkrkJIt_kcSZF-1fyXvli5bKGUbaHzP2s";
 let me=null,unsub=null;
 const E=["❤️","😘","🥰","😍","😂","🥺","😭","😴","🤗","💋","🌹","✨","🔥","🙈","😋","🍕","🍫","🌙","☀️","🎬","🎮","🫶","💕","💖"];
 $("eb").innerHTML=E.map(e=>`<button data-e="${e}">${e}</button>`).join("");
@@ -50,6 +53,18 @@ $("eb").onclick=ev=>{const b=ev.target.closest("button");if(b){$("inp").value+=b
 $("ebtn").onclick=()=>$("eb").classList.toggle("open");
 $("lb").onclick=async()=>{$("lm").textContent="";try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("lm").textContent="Sign-in failed: "+(e.code||e.message)}};
 $("out").onclick=()=>signOut(auth);
+$("bell").onclick=async()=>{
+try{
+if(!("Notification"in window)){alert("Notifications not supported here");return}
+const p=await Notification.requestPermission();
+if(p!=="granted"){alert("Notification permission was not given");return}
+const reg=await navigator.serviceWorker.register("sw.js");
+await navigator.serviceWorker.ready;
+const token=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});
+if(!token){alert("Could not get token");return}
+await setDoc(doc(db,"tokens",me.uid),{token,email:me.email,updatedAt:serverTimestamp()});
+alert("Notifications are on ✅");
+}catch(e){alert("Error: "+(e.code||e.message))}};
 onAuthStateChanged(auth,u=>{me=u;
 $("login").classList.toggle("on",!u);$("chat").classList.toggle("on",!!u);
 if(u)listen();else if(unsub){unsub();unsub=null}});
@@ -70,5 +85,4 @@ try{await addDoc(collection(db,"messages"),{text,uid:me.uid,email:me.email,name:
 catch(e){$("inp").value=text;alert("Not sent: "+e.code)}}
 $("send").onclick=send;
 </script>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body></html>
