@@ -67,7 +67,7 @@ import{getMessaging,getToken}from"https://www.gstatic.com/firebasejs/11.0.2/fire
 const app=initializeApp({apiKey:"AIzaSyCfmiqXeDAGqeDFJzxhzGeVtb2tNPU9mq0",authDomain:"our-space-5ba59.firebaseapp.com",projectId:"our-space-5ba59",storageBucket:"our-space-5ba59.firebasestorage.app",messagingSenderId:"846606208210",appId:"1:846606208210:web:a24c7f11ca445f085a310b"});
 const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
 const VAPID="BJiD593ocSdhwZBckLsFo9x9wdnufn0GoF0JSwK0IWq4CIclwjmAZ4fkrkJIt_kcSZF-1fyXvli5bKGUbaHzP2s";
-let me=null,unsub=null,pics=null,tab="e";
+let me=null,unsub=null,pics=null,cards=null,tab="e";
 const E=["❤️","😘","🥰","😍","😂","🥺","😭","😴","🤗","💋","🌹","✨","🔥","🙈","😋","🍕","🍫","🌙","☀️","🎬","🎮","🫶","💕","💖"];
 const S=["❤️","😘","🥰","😍","🤗","🥺","😭","😂","💋","🌹","🫶","💕","💖","🔥","🙈","😴","🍕","🍫","🎬","🎮","🌙","☀️","🎂","🥳"];
 const C=["I love you ❤️","Miss you 🥺","Good morning ☀️","Good night 🌙","Kiss kiss 😘","Thinking of you 💭","You're my everything 💖","Come soon 🫶"];
@@ -80,7 +80,9 @@ $("stabs").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;tab=b.d
 async function tray(){
 const g=$("sgrid");g.className=tab==="c"?"cards":"";g.innerHTML="";
 if(tab==="e"){S.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendSticker("e:"+e);g.appendChild(b)})}
-else if(tab==="c"){C.forEach((t,i)=>{const b=document.createElement("button");b.className="cd c"+(t.length%4);b.textContent=t;b.onclick=()=>sendSticker("c:"+t);g.appendChild(b)})}
+else if(tab==="c"){
+if(cards===null){try{const r=await fetch("cards.json?"+Date.now());const j=r.ok?await r.json():null;cards=Array.isArray(j)&&j.length?j:C}catch(e){cards=C}}
+cards.forEach(t=>{if(typeof t!=="string")return;const b=document.createElement("button");b.className="cd c"+(t.length%4);b.textContent=t;b.onclick=()=>sendSticker("c:"+t);g.appendChild(b)})}
 else{
 if(pics===null){try{const r=await fetch("stickers.json?"+Date.now());pics=r.ok?await r.json():[]}catch(e){pics=[]}}
 if(!pics.length){g.textContent="No photos yet.";return}
