@@ -5,8 +5,24 @@ const db = admin.firestore();
 
 (async () => {
   const sender = process.env.SENDER_EMAIL;
-  const text = 'Good morning baby, I love you so much 💕☀️';
+  const text = process.env.MSG_TEXT || 'Good morning baby, I love you so much 💕☀️';
+  const slot = process.env.SLOT || 'manual';
   const notifyAll = process.env.NOTIFY_ALL === 'true';
+
+  if (slot !== 'manual') {
+    const istDate = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    try {
+      await db.collection('robot').doc(istDate + '-' + slot).create({
+        at: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (e) {
+      if (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message))) {
+        console.log('Already sent today: ' + slot);
+        return;
+      }
+      throw e;
+    }
+  }
 
   await db.collection('messages').add({
     text,
