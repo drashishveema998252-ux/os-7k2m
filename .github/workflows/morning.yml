@@ -1,13 +1,20 @@
-name: Good morning
+name: Reminders
 on:
   schedule:
-    - cron: '30 0 * * *'
+    - cron: '10 0 * * *'
+    - cron: '20 3 * * *'
+    - cron: '50 7 * * *'
+    - cron: '50 14 * * *'
+    - cron: '50 16 * * *'
   workflow_dispatch:
     inputs:
       notify_all:
         description: 'Also notify my own phone (test)'
         type: boolean
         default: true
+      text:
+        description: 'Test message'
+        default: 'Test message from robot 💕'
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -17,6 +24,21 @@ jobs:
         with:
           node-version: 20
       - run: npm install firebase-admin@12
+      - name: Pick message
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_TEXT: ${{ github.event.inputs.text }}
+        run: |
+          case "$SCHEDULE" in
+            "10 0 * * *") SLOT=morning; TEXT="Good morning baby, I love you so much 💕☀️";;
+            "20 3 * * *") SLOT=breakfast; TEXT="Naashta kar lo baby 🍳 dhyan rakhna 🤗";;
+            "50 7 * * *") SLOT=lunch; TEXT="Lunch time baby 🍛 khana kha lo please 💕";;
+            "50 14 * * *") SLOT=dinner; TEXT="Dinner time baby 🍽️ khana kha lo ❤️";;
+            "50 16 * * *") SLOT=night; TEXT="Good night baby 🌙 sweet dreams, love you 💖";;
+            *) SLOT=manual; TEXT="$INPUT_TEXT";;
+          esac
+          echo "SLOT=$SLOT" >> "$GITHUB_ENV"
+          echo "MSG_TEXT=$TEXT" >> "$GITHUB_ENV"
       - run: node send.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
